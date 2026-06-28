@@ -1,0 +1,267 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@keyframes floatUp{0%{transform:translateY(0) scale(.5);opacity:0}10%{opacity:.45}90%{opacity:.15}100%{transform:translateY(-720px) scale(1);opacity:0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeScale{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes hb{0%,100%{transform:scale(1)}25%{transform:scale(1.22)}75%{transform:scale(1.12)}}
+@keyframes shimmer{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(35px,-25px) scale(1.08)}66%{transform:translate(-25px,35px) scale(.93)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes confetti{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(720px) rotate(700deg);opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.grad-text{background:linear-gradient(135deg,#ff6b8a 0%,#ffd36b 50%,#c084fc 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s ease infinite}
+.glass{background:rgba(255,255,255,.045);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,150,180,.18);border-radius:22px;box-shadow:0 8px 40px rgba(255,80,130,.08),inset 0 1px 0 rgba(255,255,255,.07)}
+.btn-main{background:linear-gradient(135deg,#ff6b8a,#c084fc);border:none;border-radius:50px;color:#fff;font-family:system-ui,sans-serif;cursor:pointer;font-weight:700;letter-spacing:.5px;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 28px rgba(255,100,150,.35)}
+.btn-main:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 36px rgba(255,100,150,.5)}
+.opt-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,150,180,.13);border-radius:13px;padding:14px 17px;color:#e2e8f0;font-size:14px;font-family:system-ui,sans-serif;cursor:pointer;text-align:left;transition:all .28s;width:100%}
+.opt-btn:hover:not(:disabled){border-color:rgba(255,107,138,.42);background:rgba(255,107,138,.07)}
+.opt-btn.correct{border-color:rgba(52,211,153,.45)!important;background:rgba(52,211,153,.1)!important;color:#6ee7b7!important}
+.opt-btn.wrong{border-color:rgba(239,68,68,.25)!important;background:rgba(239,68,68,.08)!important;color:#fca5a5!important}
+.opt-btn.dim{opacity:.3}
+</style>
+
+<div id="app" style="position:relative;min-height:700px;background:#080510;overflow:hidden;font-family:Georgia,serif;color:#fff;display:flex;align-items:center;justify-content:center">
+
+  <div style="position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(200,50,130,.22) 0%,transparent 70%);top:-150px;left:-80px;filter:blur(70px);animation:aurora 18s ease-in-out infinite;pointer-events:none"></div>
+  <div style="position:absolute;width:440px;height:440px;background:radial-gradient(circle,rgba(100,20,200,.18) 0%,transparent 70%);bottom:-120px;right:-60px;filter:blur(70px);animation:aurora 23s ease-in-out infinite reverse;pointer-events:none"></div>
+  <div style="position:absolute;width:360px;height:360px;background:radial-gradient(circle,rgba(255,80,100,.1) 0%,transparent 70%);top:38%;left:38%;filter:blur(80px);animation:aurora 16s ease-in-out infinite;pointer-events:none"></div>
+  <div id="hearts" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+  <div id="confetti" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+
+  <!-- INTRO -->
+  <div id="s-intro" style="text-align:center;max-width:460px;width:100%;padding:24px;animation:fadeIn 1s ease">
+    <p style="color:#f9a8d4;letter-spacing:3px;font-size:11px;text-transform:uppercase;font-family:system-ui,sans-serif;margin-bottom:28px">💌 a very special delivery just for you</p>
+    <div style="font-size:80px;animation:hb 1.4s infinite;display:block;margin-bottom:28px">💝</div>
+    <h1 class="grad-text" style="font-size:clamp(28px,7vw,52px);font-weight:normal;margin-bottom:14px;line-height:1.2">You've Got a<br>Special Invitation</h1>
+    <p style="color:#94a3b8;font-size:15px;font-family:system-ui,sans-serif;margin-bottom:44px;line-height:1.6">From <strong style="color:#f9a8d4">Kaustubh</strong>, who thinks you're the most incredible person alive 🥰</p>
+    <button class="btn-main" onclick="showScreen('quiz')" style="padding:17px 50px;font-size:16px">Open Your Invitation ✨</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="s-quiz" style="display:none;max-width:540px;width:100%;padding:20px;animation:fadeScale .5s ease">
+    <div style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span id="q-label" style="color:#f9a8d4;font-size:11px;font-family:system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase"></span>
+        <span id="q-pct" style="color:#475569;font-size:11px;font-family:system-ui,sans-serif"></span>
+      </div>
+      <div style="height:3px;background:rgba(255,255,255,.08);border-radius:2px"><div id="q-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6b8a,#c084fc);border-radius:2px;transition:width .6s ease"></div></div>
+    </div>
+    <div class="glass" style="padding:clamp(22px,4vw,42px) clamp(18px,4vw,34px)">
+
+      <div id="q-emoji" style="font-size:46px;text-align:center;margin-bottom:14px;animation:hb 2s infinite"></div>
+      <h2 id="q-text" style="text-align:center;font-size:clamp(16px,3.2vw,22px);font-weight:normal;color:#fce7f3;margin-bottom:28px;line-height:1.45"></h2>
+      <div id="q-opts" style="display:flex;flex-direction:column;gap:9px"></div>
+      <p id="q-fb" style="text-align:center;margin-top:18px;color:#f9a8d4;font-size:14px;font-family:system-ui,sans-serif;animation:fadeIn .3s ease;display:none"></p>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="s-question" style="display:none;text-align:center;max-width:580px;width:100%;padding:20px;animation:fadeIn .6s ease">
+    <div style="font-size:clamp(58px,12vw,92px);animation:hb 1s infinite;margin-bottom:20px">💝</div>
+    <h1 style="font-size:clamp(20px,4vw,34px);font-weight:normal;color:#fce7f3;margin-bottom:6px;line-height:1.3">Okay... now for the</h1>
+    <h2 class="grad-text" style="font-size:clamp(22px,4.5vw,38px);font-weight:normal;font-style:italic;margin-bottom:10px">most important question 💫</h2>
+    <p id="no-hint" style="color:#475569;font-size:13px;font-family:system-ui,sans-serif;margin-bottom:28px;min-height:20px"></p>
+    <div class="glass" style="padding:clamp(28px,5vw,50px) clamp(18px,5vw,44px);position:relative;overflow:hidden">
+      <p style="font-size:clamp(18px,3.5vw,28px);color:#fff;margin-bottom:10px;line-height:1.4">Aarya, will you go on a</p>
+      <p class="grad-text" style="font-size:clamp(22px,4.5vw,36px);font-style:italic;margin-bottom:40px">date with me? 💕</p>
+      <div style="display:flex;justify-content:center;gap:22px;align-items:center;min-height:70px">
+        <button id="yes-btn" class="btn-main" onclick="handleYes()" style="padding:15px 40px;font-size:15px;transition:all .3s cubic-bezier(.34,1.56,.64,1)">YES!! 🥰</button>
+        <button id="no-btn" onclick="moveNo()" onmouseenter="moveNo()" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:50px;padding:15px 38px;color:#475569;font-size:15px;font-family:system-ui,sans-serif;cursor:pointer;transition:left .06s,top .06s;position:relative">No 🙈</button>
+      </div>
+      <p id="no-msg" style="color:#f9a8d4;font-size:13px;font-family:system-ui,sans-serif;margin-top:28px;display:none;animation:fadeIn .4s ease">Psst… the universe is trying to tell you something 😏</p>
+    </div>
+  </div>
+
+  <!-- REVEAL -->
+  <div id="s-reveal" style="display:none;max-width:520px;width:100%;padding:20px;animation:fadeIn .7s ease">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:60px;animation:hb .9s infinite;margin-bottom:14px">🎉</div>
+      <h1 class="grad-text" style="font-size:clamp(24px,5vw,42px);font-weight:normal;margin-bottom:6px">Aarya said YES!! 🥳</h1>
+      <p style="color:#94a3b8;font-size:14px;font-family:system-ui,sans-serif">Here's everything planned, babe 💝</p>
+    </div>
+    <div class="glass" style="padding:clamp(24px,5vw,40px) clamp(18px,5vw,36px)">
+      <div id="reveal-items"></div>
+
+      <!-- STRANGERS TWIST CARD -->
+      <div id="reveal-twist" style="display:none;margin-top:20px;padding:20px 22px;background:linear-gradient(135deg,rgba(192,132,252,.1),rgba(255,107,138,.08));border-radius:16px;border:1px solid rgba(192,132,252,.25);animation:popIn .5s ease">
+        <p style="color:#c084fc;font-size:10px;font-family:system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">🎭 secret date rule</p>
+        <p style="color:#fce7f3;font-size:15px;line-height:1.7">For this one day — we're <span style="color:#ff6b8a;font-style:italic">total strangers</span> meeting for the very first time. No history, no inside jokes... just two people falling all over again 😏</p>
+        <p style="color:#94a3b8;font-size:13px;font-family:system-ui,sans-serif;margin-top:10px;line-height:1.6">Be warned: I will absolutely try to impress you like I don't already know you 😂</p>
+      </div>
+
+      <div id="reveal-quote" style="display:none;margin-top:20px;padding:22px;background:linear-gradient(135deg,rgba(255,107,138,.08),rgba(192,132,252,.08));border-radius:15px;border:1px solid rgba(255,107,138,.15);text-align:center;animation:fadeIn .5s ease">
+        <p style="color:#fce7f3;font-size:15px;font-style:italic;line-height:1.7">"I can't wait to make you smile that smile that I love so much 💕"</p>
+      </div>
+      <button id="reveal-btn" onclick="handleCelebrate()" style="display:none;width:100%;margin-top:22px;padding:17px;font-size:16px;animation:popIn .5s ease" class="btn-main">I can't wait!! 🥰✨</button>
+    </div>
+  </div>
+
+  <!-- CELEBRATE -->
+  <div id="s-celebrate" style="display:none;text-align:center;max-width:480px;width:100%;padding:24px;animation:fadeIn .8s ease">
+    <div style="font-size:90px;animation:hb .7s infinite;margin-bottom:24px">💖</div>
+    <h1 class="grad-text" style="font-size:clamp(30px,7vw,58px);font-weight:normal;margin-bottom:18px;line-height:1.2">It's a date! 🌹</h1>
+    <p style="color:#fce7f3;font-size:clamp(14px,2.8vw,18px);line-height:1.8;font-style:italic;margin-bottom:32px">You just made me the happiest person alive, Aarya.<br>Get ready for the best night ever, my love 💕</p>
+    <div class="glass" style="padding:22px 28px;margin-bottom:18px">
+      <p style="color:#94a3b8;font-family:system-ui,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Save the date</p>
+      <p style="color:#ff6b8a;font-size:19px" id="celebrate-date"></p>
+    </div>
+    <div id="emoji-row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
+  </div>
+
+</div>
+
+<script>
+const CFG = {
+  dateDay:"Sunday", dateDate:"July 05th, 2026",
+  dateTime:"3:00 PM", location:"It's a Secret baby 🌹",
+  activity:"Comedy Show + Late Night Drive 🎶",
+  dress:"Something cute (as always 😍)",
+  quiz:[
+    { emoji:"💭", q:"What's my favourite thing about you?",
+      opts:["Your smile","Your laugh","Your energy","Literally everything about you ✨"],
+      msg:"You already know! 💕" },
+    { emoji:"💕", q:"What's the most romantic thing I could do for you?",
+      opts:["A surprise date night 🌙","Handwritten love notes 💌","Just being there for you 🤗","Love you like there's no tomorrow 💖"],
+      msg:"I'll do all of them for you, I promise 🌹" },
+    { emoji:"👁️", q:"What do I think every single time I see you?",
+      opts:["She's cute","She's gorgeous","I'm the luckiest","All of the above and more 😍"],
+      msg:"Every. Single. Time. 🥰" }
+  ]
+};
+
+let qIdx=0,noCount=0,yesScale=1,revealStep=-1;
+
+const revealData=[
+  {icon:"📅",label:"When",val:`${CFG.dateDay}, ${CFG.dateDate}`},
+  {icon:"⏰",label:"Time",val:CFG.dateTime},
+  {icon:"📍",label:"Where",val:CFG.location},
+  {icon:"✨",label:"Vibe",val:CFG.activity},
+  {icon:"👗",label:"Dress code",val:CFG.dress}
+];
+
+const hc=document.getElementById('hearts');
+for(let i=0;i<16;i++){
+  const s=document.createElement('span');
+  s.textContent='💗';
+  s.style.cssText=`position:absolute;left:${(i*6.3+1.5)%100}%;bottom:-30px;font-size:${14+(i*2.7)%17}px;animation:floatUp ${9+(i*.45)%8}s ${(i*.65)%9}s infinite ease-in`;
+  hc.appendChild(s);
+}
+
+function showScreen(id){
+  ['intro','quiz','question','reveal','celebrate'].forEach(n=>{
+    document.getElementById('s-'+n).style.display=n===id?'block':'none';
+  });
+  if(id==='quiz') loadQuestion();
+  if(id==='reveal') startReveal();
+  if(id==='celebrate'){
+    document.getElementById('celebrate-date').textContent=`${CFG.dateDay}, ${CFG.dateDate} 🗓️`;
+    const er=document.getElementById('emoji-row');
+    er.innerHTML='';
+    ['💝','🌹','✨','💫','🎉','🥰','💕','🌸','🔥','👑'].forEach((e,i)=>{
+      const s=document.createElement('span');
+      s.textContent=e;
+      s.style.cssText=`font-size:26px;display:inline-block;animation:hb ${.8+i*.07}s ${i*.08}s infinite`;
+      er.appendChild(s);
+    });
+  }
+}
+
+function loadQuestion(){
+  const q=CFG.quiz[qIdx];
+  document.getElementById('q-label').textContent=`Question ${qIdx+1} / ${CFG.quiz.length}`;
+  document.getElementById('q-pct').textContent=`${Math.round(qIdx/CFG.quiz.length*100)}%`;
+  document.getElementById('q-bar').style.width=`${qIdx/CFG.quiz.length*100}%`;
+  document.getElementById('q-emoji').textContent=q.emoji;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-fb').style.display='none';
+
+  const c=document.getElementById('q-opts');
+  c.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.innerHTML=`<span style="opacity:.4;margin-right:9px;font-size:12px">${['A','B','C','D'][i]}.</span>${opt}`;
+    b.onclick=()=>handleAnswer(i);
+    c.appendChild(b);
+  });
+}
+
+function handleAnswer(i){
+  const btns=document.querySelectorAll('#q-opts .opt-btn');
+  const ci=CFG.quiz[qIdx].opts.length-1;
+  btns.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===ci) b.classList.add('correct');
+    else if(idx===i&&i!==ci) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const fb=document.getElementById('q-fb');
+  fb.textContent=CFG.quiz[qIdx].msg;
+  fb.style.display='block';
+  setTimeout(()=>{
+    if(qIdx<CFG.quiz.length-1){qIdx++;loadQuestion();}
+    else showScreen('question');
+  },1700);
+}
+
+function moveNo(){
+  const card=document.querySelector('#s-question .glass');
+  const rect=card.getBoundingClientRect();
+  const no=document.getElementById('no-btn');
+  no.style.position='absolute';
+  no.style.left=`${20+Math.random()*(rect.width-160)}px`;
+  no.style.top=`${20+Math.random()*(rect.height-60)}px`;
+  noCount++;
+  yesScale=Math.min(yesScale+0.18,2.4);
+  const yb=document.getElementById('yes-btn');
+  yb.style.transform=`scale(${yesScale})`;
+  yb.style.boxShadow=`0 ${6*yesScale}px ${28*yesScale}px rgba(255,100,150,${.3+yesScale*.07})`;
+  document.getElementById('no-hint').textContent=
+    noCount===1?'Hmm, that NO button seems shy... 🤔':
+    noCount<4?`The NO button has escaped ${noCount} times 😂`:
+    `I think it's trying to tell you something 😏 (${noCount} tries)`;
+  if(noCount>=4) document.getElementById('no-msg').style.display='block';
+}
+
+function handleYes(){spawnConfetti();showScreen('reveal');}
+function handleCelebrate(){spawnConfetti();showScreen('celebrate');}
+
+function startReveal(){
+  revealStep=-1;
+  document.getElementById('reveal-items').innerHTML='';
+  document.getElementById('reveal-twist').style.display='none';
+  document.getElementById('reveal-quote').style.display='none';
+  document.getElementById('reveal-btn').style.display='none';
+  function next(){
+    revealStep++;
+    if(revealStep<revealData.length){
+      const d=revealData[revealStep];
+      const div=document.createElement('div');
+      div.style.cssText=`display:flex;align-items:flex-start;gap:15px;padding:13px 0;border-bottom:${revealStep<4?'1px solid rgba(255,255,255,.05)':'none'};animation:slideIn .4s ease`;
+      div.innerHTML=`<span style="font-size:22px;min-width:26px;margin-top:2px">${d.icon}</span><div><p style="color:#f9a8d4;font-size:10px;font-family:system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">${d.label}</p><p style="color:#e2e8f0;font-size:16px">${d.val}</p></div>`;
+      document.getElementById('reveal-items').appendChild(div);
+      setTimeout(next,340);
+    } else {
+      setTimeout(()=>{ document.getElementById('reveal-twist').style.display='block'; },200);
+      setTimeout(()=>{ document.getElementById('reveal-quote').style.display='block'; },600);
+      setTimeout(()=>{ document.getElementById('reveal-btn').style.display='block'; },900);
+    }
+  }
+  setTimeout(next,300);
+}
+
+function spawnConfetti(){
+  const cc=document.getElementById('confetti');
+  cc.innerHTML='';
+  const cols=['#ff6b8a','#ffd700','#c084fc','#34d399','#60a5fa','#f472b6','#fb923c'];
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');
+    const sz=`${7+Math.random()*9}px`;
+    d.style.cssText=`position:absolute;left:${Math.random()*100}%;top:-20px;width:${sz};height:${sz};background:${cols[i%7]};border-radius:${Math.random()>.4?'50%':'2px'};animation:confetti ${2+Math.random()*2.5}s ${Math.random()*1.5}s ease-in both`;
+    cc.appendChild(d);
+  }
+}
+
+showScreen('intro');
+</script>
